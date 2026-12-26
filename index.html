@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Studio Drum — 스튜디오 드럼</title>
+  <meta name="description" content="모바일·폴더블·태블릿에 최적화된 오프라인 스튜디오 가상 드럼 PWA" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="드럼" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg-base: #09090b;
+      --bg-surface: #111114;
+      --bg-elevated: #18181d;
+      --bg-pad: #141418;
+      --bg-pad-top: #1a1a20;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      --accent-amber: #fbbf24;
+      --accent-amber-glow: rgba(251, 191, 36, 0.28);
+      --accent-coral: #fb7185;
+      --accent-coral-glow: rgba(251, 113, 133, 0.30);
+      --accent-white: #f4f4f5;
+      --accent-white-glow: rgba(244, 244, 245, 0.24);
+      --accent-sky: #38bdf8;
+      --accent-sky-glow: rgba(56, 189, 248, 0.28);
+      --accent-rec: #ef4444;
+      --accent-play: #22c55e;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    img, svg, button, label, div, span {
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea, select {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      background: radial-gradient(ellipse 85% 55% at 50% -10%, #17171d 0%, #09090b 68%);
+    }
+
+    /* Top Studio Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(12, 12, 15, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+      min-height: 52px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #141418;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      box-shadow: 0 0 10px var(--accent-amber-glow);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .brand-dot.pulse {
+      transform: scale(1.25);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.7);
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* Subtle Hardware Level Meter */
+    .level-meter {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      margin-left: 4px;
+      padding: 2px 4px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .meter-seg {
+      width: 3px;
+      height: 100%;
+      border-radius: 1.5px;
+      background: rgba(255, 255, 255, 0.1);
+      transition: background-color 0.06s ease;
+    }
+
+    .meter-seg.on {
+      background: var(--text-primary);
+    }
+
+    .meter-seg.hot {
+      background: var(--accent-amber);
+    }
+
+    /* Segmented Kit Switcher (Apple style) */
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 10px;
+      background: #0d0d10;
+      border: 1px solid var(--border-hairline);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      padding: 6px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: #232329;
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Right Utility Actions */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.accent-active {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--accent-amber);
+    }
+
+    .pill-btn.rec-active {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .pill-btn.play-active {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .pill-btn.rec-active .status-dot {
+      background: var(--accent-rec);
+      animation: recPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .install-btn {
+      display: none;
+      border-color: rgba(251, 191, 36, 0.4);
+      color: var(--accent-amber);
+    }
+
+    .install-btn.visible {
+      display: inline-flex;
+    }
+
+    /* Minimal Transport Strip */
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 18px;
+      background: rgba(14, 14, 18, 0.72);
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+      min-height: 46px;
+      z-index: 15;
+    }
+
+    .transport-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    /* Beat Indicator Dots */
+    .beat-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 4px;
+    }
+
+    .beat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      transition: transform 0.08s ease, background-color 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .beat-dot.lit {
+      background: var(--text-primary);
+      transform: scale(1.3);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    }
+
+    .beat-dot.lit.accent {
+      background: var(--accent-amber);
+      transform: scale(1.45);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+    }
+
+    /* BPM Stepper */
+    .bpm-control {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: #0d0d10;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .bpm-step {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      width: 28px;
+      height: 100%;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .bpm-step:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+
+    .bpm-readout {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      padding: 0 8px;
+      font-variant-numeric: tabular-nums;
+      border-left: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+      height: 100%;
+      align-items: center;
+    }
+
+    .bpm-value {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .bpm-unit {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Groove Selector */
+    .groove-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .studio-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 32px;
+      padding: 0 26px 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background-color: #141418;
+      background-image: linear-gradient(45deg, transparent 50%, #a1a1aa 50%), linear-gradient(135deg, #a1a1aa 50%, transparent 50%);
+      background-position: calc(100% - 13px) 13px, calc(100% - 8px) 13px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .studio-select:hover, .studio-select:focus {
+      border-color: var(--border-strong);
+      background-color: #1b1b22;
+    }
+
+    .studio-select.active {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--accent-amber);
+    }
+
+    /* Volume Slider (compact inline on desktop/tablet) */
+    .volume-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .volume-slider {
+      width: 68px;
+      height: 4px;
+      accent-color: #fafafa;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Main Playable Pad Stage */
+    .pad-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      touch-action: none;
+    }
+
+    .pad-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      touch-action: none;
+    }
+
+    /* Individual Studio Drum Pad */
+    .drum-pad {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-hairline);
+      background: linear-gradient(180deg, var(--bg-pad-top) 0%, var(--bg-pad) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 8px 24px rgba(0, 0, 0, 0.36);
+      color: var(--text-primary);
+      cursor: pointer;
+      overflow: hidden;
+      touch-action: none;
+      transform: translateZ(0) scale(1);
+      transition: transform 0.065s cubic-bezier(0.2, 0.9, 0.3, 1),
+                  border-color 0.12s ease,
+                  box-shadow 0.12s ease,
+                  background-color 0.12s ease;
+      --pad-accent: var(--accent-white);
+      --pad-glow: var(--accent-white-glow);
+    }
+
+    .drum-pad[data-accent="amber"] {
+      --pad-accent: var(--accent-amber);
+      --pad-glow: var(--accent-amber-glow);
+    }
+
+    .drum-pad[data-accent="coral"] {
+      --pad-accent: var(--accent-coral);
+      --pad-glow: var(--accent-coral-glow);
+    }
+
+    .drum-pad[data-accent="sky"] {
+      --pad-accent: var(--accent-sky);
+      --pad-glow: var(--accent-sky-glow);
+    }
+
+    .drum-pad[data-accent="white"] {
+      --pad-accent: var(--accent-white);
+      --pad-glow: var(--accent-white-glow);
+    }
+
+    /* Subtle top accent hairline on each pad */
+    .drum-pad::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 2px;
+      border-radius: 0 0 4px 4px;
+      background: var(--pad-accent);
+      opacity: 0.28;
+      transition: opacity 0.1s ease, left 0.1s ease, right 0.1s ease;
+      pointer-events: none;
+    }
+
+    /* Subtle geometric acoustic center ring */
+    .drum-pad::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: min(56%, 126px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.045);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.025) 0%, transparent 68%);
+      pointer-events: none;
+      transition: border-color 0.1s ease, transform 0.1s ease;
+    }
+
+    .drum-pad:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Instant Apple-style Tactile Hit State */
+    .drum-pad.is-hit {
+      transform: translateZ(0) scale(0.968);
+      border-color: var(--pad-accent);
+      box-shadow:
+        inset 0 0 28px var(--pad-glow),
+        0 0 22px var(--pad-glow),
+        0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .drum-pad.is-hit::before {
+      opacity: 1;
+      left: 8%;
+      right: 8%;
+    }
+
+    .drum-pad.is-hit::after {
+      border-color: var(--pad-accent);
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    /* Subtle choke flash when Open HH is muted by Closed HH */
+    .drum-pad.is-choked {
+      border-color: rgba(255, 255, 255, 0.22);
+      transition: border-color 0.15s ease;
+    }
+
+    .pad-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .pad-category {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .pad-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: opacity 0.16s ease, border-color 0.1s ease, color 0.1s ease;
+    }
+
+    .drum-pad.is-hit .pad-key {
+      border-color: var(--pad-accent);
+      color: var(--text-primary);
+    }
+
+    .hide-keys .pad-key {
+      opacity: 0;
+    }
+
+    .pad-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .pad-name {
+      font-size: clamp(14px, 1.55vw, 19px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .pad-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: -0.005em;
+    }
+
+    /* Strike Ripple Element */
+    .hit-ripple {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      margin-left: -10px;
+      margin-top: -10px;
+      border-radius: 50%;
+      border: 2px solid var(--pad-accent);
+      background: radial-gradient(circle, var(--pad-glow) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      animation: padRipple 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes padRipple {
+      0% {
+        transform: scale(0.4);
+        opacity: 0.95;
+      }
+      100% {
+        transform: scale(9.5);
+        opacity: 0;
+      }
+    }
+
+    /* PWA Update Banner */
+    .pwa-update {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px 8px 16px;
+      border-radius: 999px;
+      background: #141418;
+      color: var(--text-primary);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      font-size: 12px;
+      font-weight: 500;
+      max-width: 92vw;
+    }
+
+    .pwa-update.show {
+      display: flex;
+    }
+
+    .pwa-update .upd-apply {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #09090b;
+      font-weight: 700;
+    }
+
+    /* Tablet Landscape & Medium Screens (768px - 1100px) */
+    @media (max-width: 1080px) {
+      .brand-sub, .control-label {
+        display: none;
+      }
+      .top-bar, .transport-bar {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+      .pad-stage {
+        padding: 12px 14px 14px;
+      }
+      .pad-grid {
+        gap: 10px;
+      }
+      .drum-pad {
+        padding: 12px 13px;
+      }
+    }
+
+    /* Compact Landscape (Mobile landscape, e.g., 844x390, height <= 500px) */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .top-bar {
+        min-height: 40px;
+        padding: 5px 12px;
+      }
+      .transport-bar {
+        min-height: 36px;
+        padding: 4px 12px;
+      }
+      .pill-btn, .bpm-control, .studio-select {
+        height: 28px;
+        font-size: 11px;
+      }
+      .seg-btn {
+        padding: 4px 10px;
+        font-size: 11px;
+      }
+      .pad-stage {
+        padding: 8px 12px 10px;
+      }
+      .pad-grid {
+        gap: 8px;
+      }
+      .drum-pad {
+        padding: 8px 11px;
+        border-radius: 12px;
+      }
+      .pad-sub, .pad-category {
+        display: none;
+      }
+      .pad-name {
+        font-size: 13px;
+      }
+    }
+
+    /* Mobile Portrait (e.g., 390x844, Fold Cover Screen) */
+    @media (max-width: 680px) and (orientation: portrait) {
+      .top-bar {
+        padding: 8px 12px;
+        gap: 6px;
+        min-height: 48px;
+      }
+      .brand-sub, .level-meter, .volume-wrap, .control-label {
+        display: none;
+      }
+      .brand-text h1 {
+        font-size: 13px;
+      }
+      .seg-btn {
+        padding: 5px 9px;
+        font-size: 11px;
+      }
+      .pill-btn {
+        padding: 0 9px;
+        font-size: 11px;
+        height: 30px;
+      }
+      .transport-bar {
+        padding: 7px 12px;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        min-height: 0;
+      }
+      .transport-group {
+        gap: 6px;
+      }
+      .bpm-control, .studio-select {
+        height: 29px;
+        font-size: 11px;
+      }
+      .bpm-step {
+        width: 24px;
+      }
+      .bpm-readout {
+        padding: 0 6px;
+      }
+      .bpm-unit {
+        display: none;
+      }
+      .pad-stage {
+        padding: 10px 12px 12px;
+      }
+      .pad-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: 1fr 1fr 1.12fr 1.12fr;
+        grid-template-areas:
+          "crash hihat-open ride"
+          "tom-high tom-mid tom-floor"
+          "hihat-closed snare rimshot"
+          "kick kick kick";
+        gap: 9px;
+      }
+      .drum-pad[data-pad="crash"] { grid-area: crash; }
+      .drum-pad[data-pad="hihat-open"] { grid-area: hihat-open; }
+      .drum-pad[data-pad="ride"] { grid-area: ride; }
+      .drum-pad[data-pad="tom-high"] { grid-area: tom-high; }
+      .drum-pad[data-pad="tom-mid"] { grid-area: tom-mid; }
+      .drum-pad[data-pad="tom-floor"] { grid-area: tom-floor; }
+      .drum-pad[data-pad="hihat-closed"] { grid-area: hihat-closed; }
+      .drum-pad[data-pad="snare"] { grid-area: snare; }
+      .drum-pad[data-pad="rimshot"] { grid-area: rimshot; }
+      .drum-pad[data-pad="kick"] { grid-area: kick; }
+
+      .drum-pad {
+        padding: 10px 11px;
+        border-radius: 14px;
+      }
+      .drum-pad[data-pad="kick"] {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+      }
+      .drum-pad[data-pad="kick"] .pad-top {
+        order: 2;
+      }
+      .drum-pad[data-pad="kick"] .pad-bottom {
+        order: 1;
+        text-align: left;
+      }
+      .pad-name {
+        font-size: 14px;
+      }
+      .pad-sub {
+        font-size: 10px;
+      }
+    }
+
+    @media (max-width: 390px) and (orientation: portrait) {
+      .brand-mark {
+        display: none;
+      }
+      .divider {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Minimal Studio Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-dot" id="brandDot"></span>
+        </span>
+        <div class="brand-text">
+          <h1>Studio Drum</h1>
+          <span class="brand-sub" id="kitDescLabel">Acoustic Studio</span>
+        </div>
+        <div class="level-meter" id="levelMeter" aria-hidden="true">
+          <span class="meter-seg"></span>
+          <span class="meter-seg"></span>
+          <span class="meter-seg"></span>
+          <span class="meter-seg"></span>
+          <span class="meter-seg"></span>
+        </div>
+      </div>
+
+      <nav class="segmented" role="tablist" aria-label="Drum Kit Presets" id="kitSwitcher">
+        <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-kit="acoustic">Acoustic</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-kit="electronic">808</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-kit="lofi">Lo-Fi</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="volume-wrap">
+          <button type="button" class="pill-btn" id="muteBtn" aria-label="음소거 토글">Vol</button>
+          <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="90" aria-label="마스터 볼륨" />
+        </div>
+        <button type="button" class="pill-btn active" id="keyHintsBtn" aria-pressed="true" title="키보드 단축키 힌트 (H)">Keys</button>
+        <button type="button" class="pill-btn install-btn" id="installBtn">앱 설치</button>
+      </div>
+    </header>
+
+    <!-- Studio Transport Strip: Metronome, BPM, Groove, Loop Recorder -->
+    <section class="transport-bar" aria-label="Studio Transport Controls">
+      <div class="transport-group">
+        <button type="button" class="pill-btn" id="metroBtn" aria-pressed="false">
+          <span class="status-dot"></span>
+          <span>Metro</span>
+        </button>
+        <div class="beat-dots" id="beatDots" aria-label="박자 표시">
+          <span class="beat-dot" data-beat="0"></span>
+          <span class="beat-dot" data-beat="1"></span>
+          <span class="beat-dot" data-beat="2"></span>
+          <span class="beat-dot" data-beat="3"></span>
+        </div>
+        <div class="bpm-control" aria-label="BPM 조절">
+          <button type="button" class="bpm-step" id="bpmDownBtn" aria-label="BPM 감소">−</button>
+          <span class="bpm-readout">
+            <span class="bpm-value" id="bpmValue">110</span>
+            <span class="bpm-unit">BPM</span>
+          </span>
+          <button type="button" class="bpm-step" id="bpmUpBtn" aria-label="BPM 증가">+</button>
+        </div>
+        <button type="button" class="pill-btn" id="tapTempoBtn">Tap</button>
+      </div>
+
+      <div class="transport-group">
+        <div class="groove-wrap">
+          <span class="control-label">Groove</span>
+          <select class="studio-select" id="grooveSelect" aria-label="리듬 패턴 선택">
+            <option value="">Off</option>
+            <option value="rock">Rock 8</option>
+            <option value="funk">Funk</option>
+            <option value="lofi">Lo-Fi</option>
+            <option value="house">House</option>
+            <option value="jazz">Jazz</option>
+          </select>
+        </div>
+
+        <span class="divider" aria-hidden="true"></span>
+
+        <button type="button" class="pill-btn" id="recBtn" aria-pressed="false">
+          <span class="status-dot"></span>
+          <span id="recBtnLabel">Rec</span>
+        </button>
+        <button type="button" class="pill-btn" id="loopPlayBtn" aria-pressed="false" disabled>
+          <span id="loopPlayLabel">Loop</span>
+        </button>
+        <button type="button" class="pill-btn" id="loopClearBtn" hidden>Clear</button>
+      </div>
+    </section>
+
+    <!-- Main Drum Pad Stage -->
+    <main class="pad-stage" id="padStage">
+      <div class="pad-grid" id="padGrid" role="group" aria-label="가상 드럼 패드"></div>
+    </main>
+  </div>
+
+  <!-- Offline Update Toast -->
+  <div class="pwa-update" id="pwaUpdateBanner" role="status" aria-live="polite">
+    <span>새 버전이 준비되었습니다.</span>
+    <button type="button" class="pill-btn upd-apply" id="pwaUpdateApply">업데이트</button>
+    <button type="button" class="pill-btn" id="pwaUpdateDismiss">닫기</button>
+  </div>
+
+  <script src="./drum-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const DE = window.DrumEngine;
+      if (!DE) return;
+
+      // Native app long-press & drag blocking outside form controls
+      document.addEventListener('contextmenu', (e) => {
+        if (!e.target || !e.target.closest('input, textarea, select')) {
+          e.preventDefault();
+        }
+      });
+      document.addEventListener('dragstart', (e) => {
+        if (!e.target || !e.target.closest('input, textarea, select')) {
+          e.preventDefault();
+        }
+      });
+
+      // Core instances — always start in a clean default Studio state on relaunch
+      const audio = new DE.StudioDrumAudio({ kitId: 'acoustic', volume: 0.9 });
+      const tapTempo = new DE.TapTempo();
+      const recorder = new DE.LoopRecorder();
+
+      const appShell = document.getElementById('appShell');
+      const padGrid = document.getElementById('padGrid');
+      const brandDot = document.getElementById('brandDot');
+      const kitDescLabel = document.getElementById('kitDescLabel');
+      const kitSwitcher = document.getElementById('kitSwitcher');
+      const keyHintsBtn = document.getElementById('keyHintsBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const volumeSlider = document.getElementById('volumeSlider');
+      const metroBtn = document.getElementById('metroBtn');
+      const beatDots = Array.from(document.querySelectorAll('#beatDots .beat-dot'));
+      const bpmValueEl = document.getElementById('bpmValue');
+      const bpmDownBtn = document.getElementById('bpmDownBtn');
+      const bpmUpBtn = document.getElementById('bpmUpBtn');
+      const tapTempoBtn = document.getElementById('tapTempoBtn');
+      const grooveSelect = document.getElementById('grooveSelect');
+      const recBtn = document.getElementById('recBtn');
+      const recBtnLabel = document.getElementById('recBtnLabel');
+      const loopPlayBtn = document.getElementById('loopPlayBtn');
+      const loopPlayLabel = document.getElementById('loopPlayLabel');
+      const loopClearBtn = document.getElementById('loopClearBtn');
+      const meterSegs = Array.from(document.querySelectorAll('#levelMeter .meter-seg'));
+      const installBtn = document.getElementById('installBtn');
+
+      const padElements = new Map();
+      const padHitTimers = new Map();
+      const activePointers = new Map();
+
+      let showKeyHints = !(window.matchMedia && window.matchMedia('(pointer: coarse) and (max-width: 680px)').matches);
+      let isMuted = false;
+      let lastVolume = 0.9;
+      let audioUnlocked = false;
+      let dotPulseTimer = null;
+
+      function ensureAudioUnlocked() {
+        if (!audioUnlocked) {
+          audio.unlock();
+          audioUnlocked = true;
+        } else {
+          audio.ensureContext();
+        }
+      }
+
+      // Render 10 Studio Drum Pads
+      function renderPads() {
+        const frag = document.createDocumentFragment();
+        for (const pad of DE.PAD_DEFINITIONS) {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'drum-pad';
+          el.dataset.pad = pad.id;
+          el.dataset.accent = pad.accent;
+          el.setAttribute('aria-label', pad.name + ' (' + pad.key + ')');
+
+          el.innerHTML =
+            '<div class="pad-top">' +
+              '<span class="pad-category">' + pad.category + '</span>' +
+              '<span class="pad-key">' + pad.key + '</span>' +
+            '</div>' +
+            '<div class="pad-bottom">' +
+              '<span class="pad-name">' + pad.name + '</span>' +
+              '<span class="pad-sub">' + pad.sub + '</span>' +
+            '</div>';
+
+          frag.appendChild(el);
+          padElements.set(pad.id, el);
+        }
+        padGrid.innerHTML = '';
+        padGrid.appendChild(frag);
+      }
+
+      function applyKeyHintsUI() {
+        appShell.classList.toggle('hide-keys', !showKeyHints);
+        keyHintsBtn.classList.toggle('active', showKeyHints);
+        keyHintsBtn.setAttribute('aria-pressed', String(showKeyHints));
+      }
+
+      function spawnRipple(padEl, clientX, clientY) {
+        const rect = padEl.getBoundingClientRect();
+        const x = Number.isFinite(clientX) ? clientX - rect.left : rect.width * 0.5;
+        const y = Number.isFinite(clientY) ? clientY - rect.top : rect.height * 0.5;
+
+        const ripple = document.createElement('span');
+        ripple.className = 'hit-ripple';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        padEl.appendChild(ripple);
+        setTimeout(() => {
+          if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+        }, 380);
+      }
+
+      function flashPadVisual(padId, clientX, clientY) {
+        const el = padElements.get(padId);
+        if (!el) return;
+
+        el.classList.remove('is-hit');
+        // Force lightweight reflow only if already hitting rapidly
+        if (padHitTimers.has(padId)) {
+          clearTimeout(padHitTimers.get(padId));
+          void el.offsetWidth;
+        }
+        el.classList.add('is-hit');
+        spawnRipple(el, clientX, clientY);
+
+        const t = setTimeout(() => {
+          el.classList.remove('is-hit');
+          padHitTimers.delete(padId);
+        }, 125);
+        padHitTimers.set(padId, t);
+
+        // Choke visual cue on Open HH when Closed HH strikes
+        if (padId === 'hihat-closed') {
+          const openEl = padElements.get('hihat-open');
+          if (openEl) {
+            openEl.classList.remove('is-hit');
+            openEl.classList.add('is-choked');
+            setTimeout(() => openEl.classList.remove('is-choked'), 140);
+          }
+        }
+
+        // Subtle studio brand indicator pulse
+        brandDot.classList.add('pulse');
+        if (dotPulseTimer) clearTimeout(dotPulseTimer);
+        dotPulseTimer = setTimeout(() => brandDot.classList.remove('pulse'), 90);
+      }
+
+      // Compute subtle velocity nuance based on strike proximity to pad center
+      function computePointerVelocity(padEl, clientX, clientY) {
+        const rect = padEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return 0.94;
+        const nx = (clientX - (rect.left + rect.width * 0.5)) / (rect.width * 0.5);
+        const ny = (clientY - (rect.top + rect.height * 0.5)) / (rect.height * 0.5);
+        const dist = Math.min(1, Math.hypot(nx, ny));
+        return DE.clamp(1.0 - dist * 0.22, 0.72, 1.0);
+      }
+
+      function hitPad(padId, velocity, opts) {
+        const options = opts || {};
+        ensureAudioUnlocked();
+        const vel = DE.clamp(velocity == null ? 0.94 : velocity, 0.15, 1.0);
+        audio.triggerPad(padId, vel);
+        flashPadVisual(padId, options.clientX, options.clientY);
+
+        if (!options.fromPlayback && recorder.isRecording) {
+          recorder.recordHit(padId, vel, performance.now());
+          updateRecorderUI();
+        }
+      }
+
+      // Multi-touch pointerdown handling directly on padGrid
+      padGrid.addEventListener('pointerdown', (e) => {
+        const padEl = e.target && e.target.closest('.drum-pad');
+        if (!padEl) return;
+        e.preventDefault();
+        const padId = padEl.dataset.pad;
+        activePointers.set(e.pointerId, padId);
+        const vel = computePointerVelocity(padEl, e.clientX, e.clientY);
+        hitPad(padId, vel, { clientX: e.clientX, clientY: e.clientY });
+      }, { passive: false });
+
+      function clearPointer(e) {
+        activePointers.delete(e.pointerId);
+      }
+      window.addEventListener('pointerup', clearPointer);
+      window.addEventListener('pointercancel', clearPointer);
+
+      // Transport: Metronome & Groove Sequencer
+      const transport = new DE.StudioTransport(audio, {
+        onBeat(beatIndex) {
+          beatDots.forEach((dot, idx) => {
+            dot.classList.toggle('lit', idx === beatIndex);
+            dot.classList.toggle('accent', idx === 0 && beatIndex === 0);
+          });
+        },
+        onPadTrigger(padId) {
+          flashPadVisual(padId);
+        },
+        onStop() {
+          beatDots.forEach((dot) => dot.classList.remove('lit', 'accent'));
+        }
+      });
+
+      function updateBpmUI() {
+        bpmValueEl.textContent = String(transport.bpm);
+      }
+
+      function setKit(kitId) {
+        if (!audio.setKit(kitId)) return;
+        const preset = audio.getKit();
+        kitDescLabel.textContent = preset.name;
+        kitSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
+          const active = btn.dataset.kit === kitId;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+      }
+
+      kitSwitcher.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest('.seg-btn');
+        if (!btn) return;
+        ensureAudioUnlocked();
+        setKit(btn.dataset.kit);
+      });
+
+      keyHintsBtn.addEventListener('click', () => {
+        showKeyHints = !showKeyHints;
+        applyKeyHintsUI();
+      });
+
+      function updateVolumeUI() {
+        const effective = isMuted ? 0 : lastVolume;
+        audio.setVolume(effective);
+        volumeSlider.value = String(Math.round(effective * 100));
+        muteBtn.textContent = isMuted || effective === 0 ? 'Mute' : 'Vol';
+        muteBtn.classList.toggle('active', isMuted || effective === 0);
+      }
+
+      muteBtn.addEventListener('click', () => {
+        ensureAudioUnlocked();
+        isMuted = !isMuted;
+        if (!isMuted && lastVolume === 0) lastVolume = 0.8;
+        updateVolumeUI();
+      });
+
+      volumeSlider.addEventListener('input', () => {
+        ensureAudioUnlocked();
+        const v = Number(volumeSlider.value) / 100;
+        lastVolume = v;
+        isMuted = v === 0;
+        updateVolumeUI();
+      });
+
+      // Metronome & BPM controls
+      function updateMetroUI() {
+        metroBtn.classList.toggle('accent-active', transport.metronomeOn);
+        metroBtn.setAttribute('aria-pressed', String(transport.metronomeOn));
+      }
+
+      metroBtn.addEventListener('click', () => {
+        ensureAudioUnlocked();
+        transport.setMetronome(!transport.metronomeOn);
+        updateMetroUI();
+      });
+
+      bpmDownBtn.addEventListener('click', () => {
+        transport.setBpm(transport.bpm - 5);
+        updateBpmUI();
+      });
+
+      bpmUpBtn.addEventListener('click', () => {
+        transport.setBpm(transport.bpm + 5);
+        updateBpmUI();
+      });
+
+      tapTempoBtn.addEventListener('click', () => {
+        ensureAudioUnlocked();
+        const bpm = tapTempo.tap(performance.now());
+        if (bpm != null) {
+          transport.setBpm(bpm);
+          updateBpmUI();
+        }
+        tapTempoBtn.classList.add('active');
+        setTimeout(() => tapTempoBtn.classList.remove('active'), 110);
+      });
+
+      // Groove Pattern Selector
+      grooveSelect.addEventListener('change', () => {
+        ensureAudioUnlocked();
+        const gid = grooveSelect.value || null;
+        if (gid && DE.GROOVE_PATTERNS[gid]) {
+          transport.setBpm(DE.GROOVE_PATTERNS[gid].defaultBpm);
+          updateBpmUI();
+        }
+        transport.setGroove(gid);
+        grooveSelect.classList.toggle('active', Boolean(gid));
+      });
+
+      // Loop Recorder Controls
+      function updateRecorderUI() {
+        recBtn.classList.toggle('rec-active', recorder.isRecording);
+        recBtn.setAttribute('aria-pressed', String(recorder.isRecording));
+        recBtnLabel.textContent = recorder.isRecording
+          ? 'Stop (' + recorder.events.length + ')'
+          : 'Rec';
+
+        const hasLoop = recorder.hasEvents();
+        loopPlayBtn.disabled = !hasLoop || recorder.isRecording;
+        loopPlayBtn.classList.toggle('play-active', recorder.isPlaying);
+        loopPlayBtn.setAttribute('aria-pressed', String(recorder.isPlaying));
+        loopPlayLabel.textContent = recorder.isPlaying ? 'Playing' : 'Loop';
+
+        loopClearBtn.hidden = !hasLoop && !recorder.isRecording;
+      }
+
+      recBtn.addEventListener('click', () => {
+        ensureAudioUnlocked();
+        if (!recorder.isRecording) {
+          recorder.startRecording(0); // starts clock on first hit
+          updateRecorderUI();
+        } else {
+          const result = recorder.stopRecording(performance.now(), transport.bpm);
+          if (result.count > 0) {
+            recorder.startPlayback((padId, vel) => {
+              hitPad(padId, vel, { fromPlayback: true });
+            });
+          }
+          updateRecorderUI();
+        }
+      });
+
+      loopPlayBtn.addEventListener('click', () => {
+        ensureAudioUnlocked();
+        if (recorder.isPlaying) {
+          recorder.stopPlayback();
+        } else if (recorder.hasEvents()) {
+          recorder.startPlayback((padId, vel) => {
+            hitPad(padId, vel, { fromPlayback: true });
+          });
+        }
+        updateRecorderUI();
+      });
+
+      loopClearBtn.addEventListener('click', () => {
+        recorder.clear();
+        updateRecorderUI();
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        const padId = DE.KEY_CODE_TO_PAD[e.code];
+        if (padId) {
+          e.preventDefault();
+          hitPad(padId, 0.94);
+          return;
+        }
+
+        if (e.code === 'KeyM') {
+          e.preventDefault();
+          ensureAudioUnlocked();
+          transport.setMetronome(!transport.metronomeOn);
+          updateMetroUI();
+        } else if (e.code === 'KeyH') {
+          e.preventDefault();
+          showKeyHints = !showKeyHints;
+          applyKeyHintsUI();
+        } else if (e.code === 'Digit1') {
+          setKit('acoustic');
+        } else if (e.code === 'Digit2') {
+          setKit('electronic');
+        } else if (e.code === 'Digit3') {
+          setKit('lofi');
+        } else if (e.code === 'Escape') {
+          transport.stopAll();
+          grooveSelect.value = '';
+          grooveSelect.classList.remove('active');
+          recorder.stopPlayback();
+          if (recorder.isRecording) recorder.clear();
+          updateMetroUI();
+          updateRecorderUI();
+        }
+      });
+
+      // Lightweight output level meter animation
+      function tickMeter() {
+        const level = audio.isInitialized ? audio.getPeakLevel() : 0;
+        const litCount = Math.round(level * meterSegs.length * 1.45);
+        for (let i = 0; i < meterSegs.length; i++) {
+          const isOn = i < litCount;
+          meterSegs[i].classList.toggle('on', isOn && i < meterSegs.length - 1);
+          meterSegs[i].classList.toggle('hot', isOn && i === meterSegs.length - 1);
+        }
+        requestAnimationFrame(tickMeter);
+      }
+
+      // PWA Install Prompt
+      let deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.classList.add('visible');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch (_) {}
+        deferredInstallPrompt = null;
+        installBtn.classList.remove('visible');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installBtn.classList.remove('visible');
+      });
+
+      // Service Worker Registration + Clean Update Banner
+      const updBanner = document.getElementById('pwaUpdateBanner');
+      const updApply = document.getElementById('pwaUpdateApply');
+      const updDismiss = document.getElementById('pwaUpdateDismiss');
+      let waitingWorker = null;
+
+      if (
+        'serviceWorker' in navigator &&
+        (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+      ) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').then((reg) => {
+            if (reg.waiting) {
+              waitingWorker = reg.waiting;
+              updBanner.classList.add('show');
+            }
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  waitingWorker = nw;
+                  updBanner.classList.add('show');
+                }
+              });
+            });
+          }).catch(() => {});
+        });
+
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      }
+
+      updApply.addEventListener('click', () => {
+        if (waitingWorker) {
+          waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        }
+        updBanner.classList.remove('show');
+      });
+
+      updDismiss.addEventListener('click', () => {
+        updBanner.classList.remove('show');
+      });
+
+      // Initialize clean default Studio state
+      renderPads();
+      applyKeyHintsUI();
+      updateBpmUI();
+      updateMetroUI();
+      updateRecorderUI();
+      requestAnimationFrame(tickMeter);
+
+      // Expose lightweight debug handle for automated browser verification
+      window.__studioDrum = {
+        audio,
+        transport,
+        recorder,
+        hitPad,
+        setKit
+      };
+    })();
+  </script>
+</body>
+</html>
