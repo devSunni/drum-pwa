@@ -1,9 +1,9 @@
 // 캐시 버전: 앱 파일을 수정하면 버전을 올려 배포하세요.
-const VERSION = 'drum-pwa-v2';
+const VERSION = 'drum-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
-  './drum-engine.js',
+  './drum-engine.js?v=3',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -14,7 +14,15 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(VERSION)
+      .then((cache) => Promise.all(
+        ASSETS.map((url) =>
+          fetch(url, { cache: 'no-cache' }).then((res) => {
+            if (res && res.ok) return cache.put(url, res);
+          })
+        )
+      ))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -38,7 +46,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.open(VERSION).then(async (cache) => {
       const hit = await cache.match(req, { ignoreSearch: true });
-      const net = fetch(req).then((res) => {
+      const net = fetch(req, { cache: 'no-cache' }).then((res) => {
         if (res && res.ok) cache.put(req, res.clone());
         return res;
       }).catch(() => null);

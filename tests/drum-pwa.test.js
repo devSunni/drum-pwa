@@ -219,13 +219,15 @@ test('Service Worker precache assets exist and offline handlers are configured',
   assert.ok(assetsMatch, 'ASSETS array missing in sw.js');
   const assets = [...assetsMatch[1].matchAll(/["']([^"']+)["']/g)].map((m) => m[1]);
 
-  for (const required of ['./', './index.html', './drum-engine.js', './manifest.webmanifest']) {
+  for (const required of ['./', './index.html', './manifest.webmanifest']) {
     assert.ok(assets.includes(required), `SW must precache ${required}`);
   }
+  assert.ok(assets.some((a) => a.startsWith('./drum-engine.js')), 'SW must precache drum-engine.js');
 
   for (const a of assets) {
     if (a === './') continue;
-    const p = path.join(ROOT, a.replace(/^\.\//, ''));
+    const clean = a.replace(/^\.\//, '').split('?')[0];
+    const p = path.join(ROOT, clean);
     assert.ok(fs.existsSync(p), `SW cached asset missing on disk: ${a}`);
   }
 

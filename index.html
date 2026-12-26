@@ -1449,7 +1449,7 @@
     <button type="button" class="pill-btn" id="pwaUpdateDismiss">닫기</button>
   </div>
 
-  <script src="./drum-engine.js"></script>
+  <script src="./drum-engine.js?v=3"></script>
   <script>
     (function () {
       'use strict';
@@ -1506,8 +1506,11 @@
       const padHitTimers = new Map();
       const activePointers = new Map();
 
+      const VIEW_MODES = DE.VIEW_MODES || ['kit', 'pad'];
+      const DEFAULT_VIEW_MODE = DE.DEFAULT_VIEW_MODE || 'kit';
+
       // Always begin cleanly in default 'kit' view (never restore stale tab from localStorage)
-      let currentView = DE.DEFAULT_VIEW_MODE;
+      let currentView = DEFAULT_VIEW_MODE;
       let currentKitOrientation = null;
       let showKeyHints = !(window.matchMedia && window.matchMedia('(pointer: coarse) and (max-width: 680px)').matches);
       let isMuted = false;
@@ -1673,7 +1676,7 @@
       }
 
       function setView(viewMode) {
-        if (!DE.VIEW_MODES.includes(viewMode)) return;
+        if (!VIEW_MODES.includes(viewMode)) return;
         currentView = viewMode;
         kitStage.hidden = viewMode !== 'kit';
         padStage.hidden = viewMode !== 'pad';
@@ -2053,7 +2056,7 @@
         (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
       ) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').then((reg) => {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
             if (reg.waiting) {
               waitingWorker = reg.waiting;
               updBanner.classList.add('show');
@@ -2092,7 +2095,7 @@
 
       // Initialize clean default Studio state (always starts on circular 'kit' tab)
       renderPads();
-      setView(DE.DEFAULT_VIEW_MODE);
+      setView(DEFAULT_VIEW_MODE);
       applyKeyHintsUI();
       updateBpmUI();
       updateMetroUI();
