@@ -5,6 +5,7 @@
 - **라이브 URL**: https://devsunni.github.io/drum-pwa/
 
 ## 주요 기능
+- **드럼킷 / 패드 듀얼 뷰 전환 탭**: 상단 세그먼트 탭에서 실제 원형 오버헤드 드럼 세트(`드럼킷`, 기본 시작 화면)와 10패드 그리드(`패드`)를 즉시 전환
 - **10패드 스튜디오 드럼 킷**: Kick, Snare, Rimshot, Closed Hi-Hat, Open Hi-Hat(Closed Hi-Hat 타격 시 즉시 뮤트되는 리얼 Choke 그룹), Crash, Ride, High/Mid/Floor Tom
 - **3종 스튜디오 사운드 프리셋**: Acoustic Studio · Electronic 808 · Lo-Fi Jazz
 - **무잡음·무클리핑 Web Audio 엔진**: DC 블로커(24Hz HPF), 마스터 `DynamicsCompressorNode`, `tanh` 소프트 클리퍼 리미터, 클릭 없는 AR 엔벨로프, 고속 연타 보이스 스틸링

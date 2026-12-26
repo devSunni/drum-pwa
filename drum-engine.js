@@ -328,6 +328,44 @@
 
   const KIT_ORDER = Object.freeze(['acoustic', 'electronic', 'lofi']);
 
+  const VIEW_MODES = Object.freeze(['kit', 'pad']);
+  const DEFAULT_VIEW_MODE = 'kit';
+
+  // Overhead drummer's-view circular drum kit coordinates (guaranteed zero overlap)
+  const KIT_LAYOUT_LANDSCAPE = Object.freeze({
+    width: 1000,
+    height: 617,
+    items: Object.freeze([
+      { id: 'crash', cx: 165, cy: 145, r: 104, kind: 'cymbal', lugs: 0 },
+      { id: 'tom-high', cx: 392, cy: 165, r: 82, kind: 'tom', lugs: 6 },
+      { id: 'tom-mid', cx: 596, cy: 165, r: 88, kind: 'tom', lugs: 6 },
+      { id: 'ride', cx: 832, cy: 154, r: 112, kind: 'cymbal', lugs: 0 },
+      { id: 'hihat-open', cx: 108, cy: 362, r: 72, kind: 'hihat', lugs: 0 },
+      { id: 'hihat-closed', cx: 176, cy: 518, r: 72, kind: 'hihat', lugs: 0 },
+      { id: 'snare', cx: 334, cy: 372, r: 94, kind: 'snare', lugs: 8 },
+      { id: 'rimshot', cx: 346, cy: 540, r: 58, kind: 'rimshot', lugs: 4 },
+      { id: 'kick', cx: 562, cy: 466, r: 112, kind: 'kick', lugs: 8 },
+      { id: 'tom-floor', cx: 804, cy: 424, r: 104, kind: 'tom', lugs: 8 }
+    ])
+  });
+
+  const KIT_LAYOUT_PORTRAIT = Object.freeze({
+    width: 620,
+    height: 1000,
+    items: Object.freeze([
+      { id: 'crash', cx: 126, cy: 118, r: 98, kind: 'cymbal', lugs: 0 },
+      { id: 'ride', cx: 488, cy: 124, r: 104, kind: 'cymbal', lugs: 0 },
+      { id: 'tom-high', cx: 216, cy: 326, r: 82, kind: 'tom', lugs: 6 },
+      { id: 'tom-mid', cx: 408, cy: 326, r: 86, kind: 'tom', lugs: 6 },
+      { id: 'hihat-open', cx: 98, cy: 496, r: 76, kind: 'hihat', lugs: 0 },
+      { id: 'hihat-closed', cx: 108, cy: 676, r: 76, kind: 'hihat', lugs: 0 },
+      { id: 'snare', cx: 298, cy: 542, r: 98, kind: 'snare', lugs: 8 },
+      { id: 'tom-floor', cx: 510, cy: 566, r: 94, kind: 'tom', lugs: 8 },
+      { id: 'rimshot', cx: 176, cy: 846, r: 68, kind: 'rimshot', lugs: 4 },
+      { id: 'kick', cx: 404, cy: 836, r: 122, kind: 'kick', lugs: 8 }
+    ])
+  });
+
   // 16-step groove patterns (steps 0..15 = 1 bar of 16th notes)
   const GROOVE_PATTERNS = Object.freeze({
     rock: {
@@ -1578,6 +1616,10 @@
     KEY_CODE_TO_PAD,
     KIT_PRESETS,
     KIT_ORDER,
+    VIEW_MODES,
+    DEFAULT_VIEW_MODE,
+    KIT_LAYOUT_LANDSCAPE,
+    KIT_LAYOUT_PORTRAIT,
     GROOVE_PATTERNS,
     clamp,
     clampBpm,

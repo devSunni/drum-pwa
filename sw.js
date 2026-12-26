@@ -1,5 +1,5 @@
 // 캐시 버전: 앱 파일을 수정하면 버전을 올려 배포하세요.
-const VERSION = 'drum-pwa-v1';
+const VERSION = 'drum-pwa-v2';
 const ASSETS = [
   './',
   './index.html',

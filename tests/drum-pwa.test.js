@@ -213,6 +213,7 @@ test('PWA manifest, PNG icons, single manifest link, native touch guards, and no
 test('Service Worker precache assets exist and offline handlers are configured', () => {
   const verMatch = swJs.match(/const\s+VERSION\s*=\s*["']([^"']+)["']/);
   assert.ok(verMatch && verMatch[1].startsWith('drum-pwa-v'), 'SW VERSION missing');
+  assert.notEqual(verMatch[1], 'drum-pwa-v1', 'SW VERSION must be bumped beyond drum-pwa-v1');
 
   const assetsMatch = swJs.match(/const\s+ASSETS\s*=\s*\[([\s\S]*?)\]/);
   assert.ok(assetsMatch, 'ASSETS array missing in sw.js');
@@ -405,4 +406,51 @@ test('BPM clamping, TapTempo, Groove pattern schema, and LoopRecorder logic', ()
   rec.clear();
   assert.equal(rec.hasEvents(), false);
   assert.equal(rec.events.length, 0);
+});
+
+test('Top view switcher tabs, default circular drumkit startup, and zero-overlap 10-piece circular kit layouts', () => {
+  assert.deepEqual(DE.VIEW_MODES, ['kit', 'pad']);
+  assert.equal(DE.DEFAULT_VIEW_MODE, 'kit', 'App must default to circular drumkit view');
+
+  // Verify top view switcher markup & clean default startup (no localStorage tab persistence)
+  assert.ok(indexHtml.includes('id="viewSwitcher"'), 'Missing top viewSwitcher tablist');
+  assert.ok(indexHtml.includes('data-view="kit">드럼킷</button>'), 'Missing 드럼킷 tab button');
+  assert.ok(indexHtml.includes('data-view="pad">패드</button>'), 'Missing 패드 tab button');
+  assert.ok(!/\blocalStorage\s*\./.test(indexHtml), 'Must not persist or restore stale tab state via localStorage');
+
+  const expectedIds = new Set(DE.PAD_DEFINITIONS.map((p) => p.id));
+
+  for (const [label, layout] of [
+    ['landscape', DE.KIT_LAYOUT_LANDSCAPE],
+    ['portrait', DE.KIT_LAYOUT_PORTRAIT]
+  ]) {
+    assert.equal(layout.items.length, 10, `${label} kit layout must contain all 10 instruments`);
+    const seen = new Set();
+
+    for (const item of layout.items) {
+      assert.ok(expectedIds.has(item.id), `Unknown instrument ${item.id} in ${label} layout`);
+      assert.ok(!seen.has(item.id), `Duplicate instrument ${item.id} in ${label} layout`);
+      seen.add(item.id);
+
+      // Must stay strictly inside bounds
+      assert.ok(item.cx - item.r >= 0, `${label}.${item.id} overflows left`);
+      assert.ok(item.cy - item.r >= 0, `${label}.${item.id} overflows top`);
+      assert.ok(item.cx + item.r <= layout.width, `${label}.${item.id} overflows right`);
+      assert.ok(item.cy + item.r <= layout.height, `${label}.${item.id} overflows bottom`);
+    }
+
+    // Pairwise non-overlap guarantee (clean touch clearance >= 12 logical units)
+    for (let i = 0; i < layout.items.length; i++) {
+      for (let j = i + 1; j < layout.items.length; j++) {
+        const a = layout.items[i];
+        const b = layout.items[j];
+        const dist = Math.hypot(a.cx - b.cx, a.cy - b.cy);
+        const minDist = a.r + b.r + 12;
+        assert.ok(
+          dist >= minDist,
+          `${label} circular pieces overlap/too close: ${a.id} vs ${b.id} (dist=${dist.toFixed(1)}, min=${minDist})`
+        );
+      }
+    }
+  }
 });

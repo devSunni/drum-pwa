@@ -513,6 +513,25 @@
       margin: 0;
     }
 
+    /* Header Control Grouping */
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .view-switcher {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: #0c0c10;
+    }
+
+    .view-switcher .seg-btn.active {
+      background: #fafafa;
+      color: #09090b;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
     /* Main Playable Pad Stage */
     .pad-stage {
       flex: 1 1 auto;
@@ -524,6 +543,361 @@
       display: flex;
       flex-direction: column;
       touch-action: none;
+    }
+
+    /* Overhead Circular Drum Kit Stage */
+    .kit-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      padding: 12px 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .drumkit-board {
+      position: relative;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+
+    .kit-hardware-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Circular Drum / Cymbal Piece */
+    .kit-piece {
+      position: absolute;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      overflow: hidden;
+      z-index: 2;
+      color: var(--text-primary);
+      font-family: inherit;
+      transform: translateZ(0) scale(1);
+      transition: transform 0.065s cubic-bezier(0.2, 0.9, 0.3, 1),
+                  box-shadow 0.12s ease,
+                  filter 0.12s ease;
+      --pad-accent: var(--accent-white);
+      --pad-glow: var(--accent-white-glow);
+    }
+
+    .kit-piece[data-accent="amber"] {
+      --pad-accent: var(--accent-amber);
+      --pad-glow: var(--accent-amber-glow);
+    }
+
+    .kit-piece[data-accent="coral"] {
+      --pad-accent: var(--accent-coral);
+      --pad-glow: var(--accent-coral-glow);
+    }
+
+    .kit-piece[data-accent="sky"] {
+      --pad-accent: var(--accent-sky);
+      --pad-glow: var(--accent-sky-glow);
+    }
+
+    .kit-piece[data-accent="white"] {
+      --pad-accent: var(--accent-white);
+      --pad-glow: var(--accent-white-glow);
+    }
+
+    /* Realistic Dark Bronze Cymbals (Crash, Ride, Hi-Hats) */
+    .kit-piece[data-kind="cymbal"],
+    .kit-piece[data-kind="hihat"] {
+      background:
+        repeating-radial-gradient(
+          circle at 50% 50%,
+          rgba(255, 232, 178, 0.045) 0px,
+          rgba(255, 232, 178, 0.045) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        conic-gradient(
+          from 35deg,
+          #4a3920 0deg,
+          #7c6137 42deg,
+          #2b2113 108deg,
+          #68502c 176deg,
+          #352816 232deg,
+          #85683b 304deg,
+          #4a3920 360deg
+        );
+      box-shadow:
+        inset 0 0 0 1.5px rgba(251, 211, 128, 0.38),
+        inset 0 0 22px rgba(0, 0, 0, 0.55),
+        0 14px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .kit-piece[data-kind="hihat"] {
+      background:
+        repeating-radial-gradient(
+          circle at 50% 50%,
+          rgba(255, 236, 194, 0.05) 0px,
+          rgba(255, 236, 194, 0.05) 1px,
+          transparent 1px,
+          transparent 3.5px
+        ),
+        conic-gradient(
+          from 15deg,
+          #3e3220 0deg,
+          #6d5837 58deg,
+          #251e13 130deg,
+          #614e31 215deg,
+          #2d2417 285deg,
+          #3e3220 360deg
+        );
+    }
+
+    /* Sculpted metallic cymbal bell */
+    .piece-bell {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 26%;
+      height: 26%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 34%, #b5945b 0%, #634d2a 55%, #2a2012 100%);
+      box-shadow:
+        inset 0 1px 2px rgba(255, 244, 214, 0.45),
+        0 2px 8px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .piece-bell::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 30%;
+      height: 30%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #141418;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    }
+
+    /* Coated Studio Drum Heads (Snare, Toms) */
+    .kit-piece[data-kind="snare"] {
+      background:
+        radial-gradient(circle at 46% 40%, #3a3a44 0%, #26262e 52%, #19191f 84%, #111115 100%);
+      box-shadow:
+        inset 0 0 0 4px #52525b,
+        inset 0 0 0 6px #18181d,
+        inset 0 0 0 7px rgba(255, 255, 255, 0.14),
+        inset 0 10px 24px rgba(255, 255, 255, 0.05),
+        0 14px 32px rgba(0, 0, 0, 0.72);
+    }
+
+    .kit-piece[data-kind="tom"] {
+      background:
+        radial-gradient(circle at 46% 38%, #262a35 0%, #191c24 55%, #11131a 86%, #0b0c10 100%);
+      box-shadow:
+        inset 0 0 0 3.5px #3f4452,
+        inset 0 0 0 5.5px #12141a,
+        inset 0 0 0 6.5px rgba(56, 189, 248, 0.18),
+        0 14px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Machined Steel Rimshot / Sidestick Ring */
+    .kit-piece[data-kind="rimshot"] {
+      background:
+        radial-gradient(circle at 44% 38%, #2a2a32 0%, #18181e 64%, #101014 100%);
+      box-shadow:
+        inset 0 0 0 3px rgba(244, 244, 245, 0.34),
+        inset 0 0 0 6px #121216,
+        inset 0 0 0 7px rgba(255, 255, 255, 0.12),
+        0 10px 22px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Studio Bass Kick Drum with subtle resonant port & pedal silhouette */
+    .kit-piece[data-kind="kick"] {
+      background:
+        radial-gradient(circle at 50% 42%, #241b1f 0%, #151216 58%, #0d0b0e 86%, #09090b 100%);
+      box-shadow:
+        inset 0 0 0 5px #3b2d33,
+        inset 0 0 0 7px #100e11,
+        inset 0 0 0 8.5px rgba(251, 113, 133, 0.28),
+        0 18px 36px rgba(0, 0, 0, 0.78);
+    }
+
+    .kick-port {
+      position: absolute;
+      right: 17%;
+      bottom: 20%;
+      width: 21%;
+      height: 21%;
+      border-radius: 50%;
+      background: #060608;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .kick-pedal {
+      position: absolute;
+      bottom: 7%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14%;
+      height: 22%;
+      border-radius: 4px 4px 3px 3px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Minimal Chrome Tension Lugs Ring */
+    .piece-lugs {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Inner Drum Head Muffling Ring */
+    .piece-ring {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.065);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Piece Labels */
+    .piece-meta {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 8%;
+    }
+
+    .kit-piece[data-kind="cymbal"] .piece-meta,
+    .kit-piece[data-kind="hihat"] .piece-meta {
+      margin-top: 38%;
+    }
+
+    .piece-name {
+      font-size: clamp(10px, 1.3vw, 15px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--text-primary);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+    }
+
+    .piece-sub {
+      font-size: clamp(8px, 0.85vw, 10px);
+      font-weight: 500;
+      color: rgba(244, 244, 245, 0.62);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+    }
+
+    .piece-key {
+      position: absolute;
+      top: 13%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(9, 9, 11, 0.68);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      pointer-events: none;
+      transition: opacity 0.16s ease, border-color 0.1s ease, color 0.1s ease;
+    }
+
+    .hide-keys .piece-key {
+      opacity: 0;
+    }
+
+    .kit-piece:hover {
+      filter: brightness(1.07);
+    }
+
+    /* Drum Head Impact Reaction */
+    .kit-piece.is-hit {
+      transform: translateZ(0) scale(0.955);
+      box-shadow:
+        inset 0 0 0 2px var(--pad-accent),
+        inset 0 0 30px var(--pad-glow),
+        0 0 28px var(--pad-glow),
+        0 6px 18px rgba(0, 0, 0, 0.7);
+      filter: brightness(1.16);
+    }
+
+    .kit-piece.is-hit .piece-key {
+      border-color: var(--pad-accent);
+      color: var(--text-primary);
+    }
+
+    /* Cymbal Shimmer & Subtle Wobble Animation */
+    .kit-piece[data-kind="cymbal"].is-hit,
+    .kit-piece[data-kind="hihat"].is-hit {
+      animation: cymbalShimmer 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow:
+        inset 0 0 0 2px rgba(251, 191, 36, 0.9),
+        inset 0 0 32px rgba(251, 191, 36, 0.36),
+        0 0 34px rgba(251, 191, 36, 0.38),
+        0 10px 24px rgba(0, 0, 0, 0.65);
+      filter: brightness(1.24);
+    }
+
+    @keyframes cymbalShimmer {
+      0%   { transform: translateZ(0) scale(0.97) rotate(-1.6deg); }
+      35%  { transform: translateZ(0) scale(1.018) rotate(1.3deg); }
+      70%  { transform: translateZ(0) scale(0.995) rotate(-0.6deg); }
+      100% { transform: translateZ(0) scale(1) rotate(0deg); }
+    }
+
+    /* Choked Open Hi-Hat Damping Feedback */
+    .kit-piece.is-choked {
+      animation: none !important;
+      transform: translateZ(0) scale(0.985);
+      filter: brightness(0.82);
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.35),
+        0 6px 14px rgba(0, 0, 0, 0.65);
     }
 
     .pad-grid {
@@ -805,11 +1179,14 @@
         font-size: 11px;
       }
       .seg-btn {
-        padding: 4px 10px;
+        padding: 4px 9px;
         font-size: 11px;
       }
       .pad-stage {
         padding: 8px 12px 10px;
+      }
+      .kit-stage {
+        padding: 6px 12px 8px;
       }
       .pad-grid {
         gap: 8px;
@@ -818,35 +1195,65 @@
         padding: 8px 11px;
         border-radius: 12px;
       }
-      .pad-sub, .pad-category {
+      .pad-sub, .pad-category, .piece-sub {
         display: none;
       }
       .pad-name {
         font-size: 13px;
+      }
+      .piece-name {
+        font-size: 10px;
+      }
+      .piece-key {
+        top: 10%;
+        height: 14px;
+        font-size: 8px;
       }
     }
 
     /* Mobile Portrait (e.g., 390x844, Fold Cover Screen) */
     @media (max-width: 680px) and (orientation: portrait) {
       .top-bar {
-        padding: 8px 12px;
+        padding: 7px 12px;
         gap: 6px;
-        min-height: 48px;
+        min-height: 0;
+        flex-wrap: wrap;
       }
       .brand-sub, .level-meter, .volume-wrap, .control-label {
         display: none;
+      }
+      .brand {
+        order: 1;
+      }
+      .header-actions {
+        order: 2;
+      }
+      .header-controls {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
       }
       .brand-text h1 {
         font-size: 13px;
       }
       .seg-btn {
-        padding: 5px 9px;
+        padding: 5px 10px;
         font-size: 11px;
       }
       .pill-btn {
         padding: 0 9px;
         font-size: 11px;
         height: 30px;
+      }
+      .kit-stage {
+        padding: 8px 10px 10px;
+      }
+      .piece-name {
+        font-size: 11px;
+      }
+      .piece-sub {
+        font-size: 8.5px;
       }
       .transport-bar {
         padding: 7px 12px;
@@ -951,11 +1358,18 @@
         </div>
       </div>
 
-      <nav class="segmented" role="tablist" aria-label="Drum Kit Presets" id="kitSwitcher">
-        <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-kit="acoustic">Acoustic</button>
-        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-kit="electronic">808</button>
-        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-kit="lofi">Lo-Fi</button>
-      </nav>
+      <div class="header-controls">
+        <nav class="segmented view-switcher" role="tablist" aria-label="드럼 뷰 전환" id="viewSwitcher">
+          <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-view="kit">드럼킷</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-view="pad">패드</button>
+        </nav>
+
+        <nav class="segmented kit-switcher" role="tablist" aria-label="Drum Kit Presets" id="kitSwitcher">
+          <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-kit="acoustic">Acoustic</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-kit="electronic">808</button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-kit="lofi">Lo-Fi</button>
+        </nav>
+      </div>
 
       <div class="header-actions">
         <div class="volume-wrap">
@@ -1017,8 +1431,13 @@
       </div>
     </section>
 
+    <!-- Overhead Circular Studio Drum Kit View (Default) -->
+    <main class="kit-stage" id="kitStage" aria-label="원형 스튜디오 드럼킷">
+      <div class="drumkit-board" id="drumkitBoard" role="group" aria-label="원형 가상 드럼킷"></div>
+    </main>
+
     <!-- Main Drum Pad Stage -->
-    <main class="pad-stage" id="padStage">
+    <main class="pad-stage" id="padStage" hidden>
       <div class="pad-grid" id="padGrid" role="group" aria-label="가상 드럼 패드"></div>
     </main>
   </div>
@@ -1056,7 +1475,11 @@
       const recorder = new DE.LoopRecorder();
 
       const appShell = document.getElementById('appShell');
+      const kitStage = document.getElementById('kitStage');
+      const drumkitBoard = document.getElementById('drumkitBoard');
+      const padStage = document.getElementById('padStage');
       const padGrid = document.getElementById('padGrid');
+      const viewSwitcher = document.getElementById('viewSwitcher');
       const brandDot = document.getElementById('brandDot');
       const kitDescLabel = document.getElementById('kitDescLabel');
       const kitSwitcher = document.getElementById('kitSwitcher');
@@ -1079,9 +1502,13 @@
       const installBtn = document.getElementById('installBtn');
 
       const padElements = new Map();
+      const kitElements = new Map();
       const padHitTimers = new Map();
       const activePointers = new Map();
 
+      // Always begin cleanly in default 'kit' view (never restore stale tab from localStorage)
+      let currentView = DE.DEFAULT_VIEW_MODE;
+      let currentKitOrientation = null;
       let showKeyHints = !(window.matchMedia && window.matchMedia('(pointer: coarse) and (max-width: 680px)').matches);
       let isMuted = false;
       let lastVolume = 0.9;
@@ -1125,14 +1552,157 @@
         padGrid.appendChild(frag);
       }
 
+      function buildLugsSvg(count) {
+        if (!count) return '';
+        let dots = '';
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count - Math.PI / 2;
+          const x = (50 + Math.cos(ang) * 46.5).toFixed(2);
+          const y = (50 + Math.sin(ang) * 46.5).toFixed(2);
+          dots += '<circle cx="' + x + '" cy="' + y + '" r="2.2" fill="#e4e4e7" opacity="0.65"/>';
+        }
+        return '<svg class="piece-lugs" viewBox="0 0 100 100" aria-hidden="true">' + dots + '</svg>';
+      }
+
+      function buildHardwareSvg(layout, isLandscape) {
+        const w = layout.width;
+        const h = layout.height;
+        if (isLandscape) {
+          return (
+            '<svg class="kit-hardware-svg" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+              '<path d="M 165 145 Q 495 95 832 154" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="6" stroke-linecap="round"/>' +
+              '<line x1="165" y1="145" x2="108" y2="362" stroke="rgba(255,255,255,0.07)" stroke-width="4" stroke-linecap="round"/>' +
+              '<line x1="108" y1="362" x2="176" y2="518" stroke="rgba(255,255,255,0.07)" stroke-width="4" stroke-linecap="round"/>' +
+              '<line x1="392" y1="165" x2="562" y2="466" stroke="rgba(255,255,255,0.06)" stroke-width="5" stroke-linecap="round"/>' +
+              '<line x1="596" y1="165" x2="562" y2="466" stroke="rgba(255,255,255,0.06)" stroke-width="5" stroke-linecap="round"/>' +
+              '<line x1="832" y1="154" x2="804" y2="424" stroke="rgba(255,255,255,0.07)" stroke-width="4" stroke-linecap="round"/>' +
+            '</svg>'
+          );
+        }
+        return (
+          '<svg class="kit-hardware-svg" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+            '<path d="M 126 118 Q 308 188 488 124" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="6" stroke-linecap="round"/>' +
+            '<line x1="126" y1="118" x2="98" y2="496" stroke="rgba(255,255,255,0.07)" stroke-width="4" stroke-linecap="round"/>' +
+            '<line x1="98" y1="496" x2="108" y2="676" stroke="rgba(255,255,255,0.07)" stroke-width="4" stroke-linecap="round"/>' +
+            '<line x1="216" y1="326" x2="404" y2="836" stroke="rgba(255,255,255,0.05)" stroke-width="5" stroke-linecap="round"/>' +
+            '<line x1="408" y1="326" x2="404" y2="836" stroke="rgba(255,255,255,0.05)" stroke-width="5" stroke-linecap="round"/>' +
+            '<line x1="488" y1="124" x2="510" y2="566" stroke="rgba(255,255,255,0.07)" stroke-width="4" stroke-linecap="round"/>' +
+          '</svg>'
+        );
+      }
+
+      // Render Overhead Circular Studio Drum Kit (10 real circular pieces)
+      function renderDrumKit(isLandscape) {
+        const layout = isLandscape ? DE.KIT_LAYOUT_LANDSCAPE : DE.KIT_LAYOUT_PORTRAIT;
+        currentKitOrientation = isLandscape ? 'landscape' : 'portrait';
+        kitElements.clear();
+
+        const frag = document.createDocumentFragment();
+        const wrap = document.createElement('div');
+        wrap.innerHTML = buildHardwareSvg(layout, isLandscape);
+        if (wrap.firstChild) frag.appendChild(wrap.firstChild);
+
+        for (const item of layout.items) {
+          const pad = DE.PAD_MAP[item.id];
+          if (!pad) continue;
+
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'kit-piece';
+          el.dataset.pad = pad.id;
+          el.dataset.accent = pad.accent;
+          el.dataset.kind = item.kind;
+          el.setAttribute('aria-label', pad.name + ' (' + pad.key + ')');
+
+          el.style.left = (((item.cx - item.r) / layout.width) * 100).toFixed(3) + '%';
+          el.style.top = (((item.cy - item.r) / layout.height) * 100).toFixed(3) + '%';
+          el.style.width = (((item.r * 2) / layout.width) * 100).toFixed(3) + '%';
+          el.style.height = (((item.r * 2) / layout.height) * 100).toFixed(3) + '%';
+
+          let chrome = '';
+          if (item.kind === 'cymbal' || item.kind === 'hihat') {
+            chrome = '<span class="piece-bell" aria-hidden="true"></span>';
+          } else if (item.kind === 'kick') {
+            chrome =
+              buildLugsSvg(item.lugs) +
+              '<span class="piece-ring" aria-hidden="true"></span>' +
+              '<span class="kick-port" aria-hidden="true"></span>' +
+              '<span class="kick-pedal" aria-hidden="true"></span>';
+          } else {
+            chrome =
+              buildLugsSvg(item.lugs) +
+              '<span class="piece-ring" aria-hidden="true"></span>';
+          }
+
+          el.innerHTML =
+            chrome +
+            '<span class="piece-key">' + pad.key + '</span>' +
+            '<span class="piece-meta">' +
+              '<span class="piece-name">' + pad.name + '</span>' +
+              '<span class="piece-sub">' + pad.sub + '</span>' +
+            '</span>';
+
+          frag.appendChild(el);
+          kitElements.set(pad.id, el);
+        }
+
+        drumkitBoard.innerHTML = '';
+        drumkitBoard.appendChild(frag);
+      }
+
+      // Precisely fit circular drum kit inside available stage area with 0 overflow
+      function fitDrumKitBoard() {
+        if (currentView !== 'kit') return;
+        const rect = kitStage.getBoundingClientRect();
+        const cs = getComputedStyle(kitStage);
+        const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+        const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        const availW = Math.max(120, rect.width - padX);
+        const availH = Math.max(120, rect.height - padY);
+        const isLandscape = availW >= availH * 1.02;
+        const targetOrientation = isLandscape ? 'landscape' : 'portrait';
+
+        if (currentKitOrientation !== targetOrientation || kitElements.size === 0) {
+          renderDrumKit(isLandscape);
+        }
+
+        const layout = isLandscape ? DE.KIT_LAYOUT_LANDSCAPE : DE.KIT_LAYOUT_PORTRAIT;
+        const scale = Math.min(availW / layout.width, availH / layout.height);
+        drumkitBoard.style.width = Math.floor(layout.width * scale) + 'px';
+        drumkitBoard.style.height = Math.floor(layout.height * scale) + 'px';
+      }
+
+      function setView(viewMode) {
+        if (!DE.VIEW_MODES.includes(viewMode)) return;
+        currentView = viewMode;
+        kitStage.hidden = viewMode !== 'kit';
+        padStage.hidden = viewMode !== 'pad';
+
+        viewSwitcher.querySelectorAll('.seg-btn').forEach((btn) => {
+          const active = btn.dataset.view === viewMode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
+        if (viewMode === 'kit') {
+          fitDrumKitBoard();
+        }
+      }
+
+      viewSwitcher.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest('.seg-btn');
+        if (!btn) return;
+        setView(btn.dataset.view);
+      });
+
       function applyKeyHintsUI() {
         appShell.classList.toggle('hide-keys', !showKeyHints);
         keyHintsBtn.classList.toggle('active', showKeyHints);
         keyHintsBtn.setAttribute('aria-pressed', String(showKeyHints));
       }
 
-      function spawnRipple(padEl, clientX, clientY) {
-        const rect = padEl.getBoundingClientRect();
+      function spawnRipple(targetEl, clientX, clientY) {
+        const rect = targetEl.getBoundingClientRect();
         const x = Number.isFinite(clientX) ? clientX - rect.left : rect.width * 0.5;
         const y = Number.isFinite(clientY) ? clientY - rect.top : rect.height * 0.5;
 
@@ -1140,14 +1710,18 @@
         ripple.className = 'hit-ripple';
         ripple.style.left = x + 'px';
         ripple.style.top = y + 'px';
-        padEl.appendChild(ripple);
+        targetEl.appendChild(ripple);
         setTimeout(() => {
           if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
         }, 380);
       }
 
+      function getActivePadElement(padId) {
+        return currentView === 'kit' ? kitElements.get(padId) : padElements.get(padId);
+      }
+
       function flashPadVisual(padId, clientX, clientY) {
-        const el = padElements.get(padId);
+        const el = getActivePadElement(padId);
         if (!el) return;
 
         el.classList.remove('is-hit');
@@ -1159,19 +1733,20 @@
         el.classList.add('is-hit');
         spawnRipple(el, clientX, clientY);
 
+        const duration = currentView === 'kit' && (el.dataset.kind === 'cymbal' || el.dataset.kind === 'hihat') ? 210 : 125;
         const t = setTimeout(() => {
           el.classList.remove('is-hit');
           padHitTimers.delete(padId);
-        }, 125);
+        }, duration);
         padHitTimers.set(padId, t);
 
-        // Choke visual cue on Open HH when Closed HH strikes
+        // Choke visual cue on Open HH when Closed HH strikes (both views!)
         if (padId === 'hihat-closed') {
-          const openEl = padElements.get('hihat-open');
+          const openEl = getActivePadElement('hihat-open');
           if (openEl) {
             openEl.classList.remove('is-hit');
             openEl.classList.add('is-choked');
-            setTimeout(() => openEl.classList.remove('is-choked'), 140);
+            setTimeout(() => openEl.classList.remove('is-choked'), 150);
           }
         }
 
@@ -1181,9 +1756,9 @@
         dotPulseTimer = setTimeout(() => brandDot.classList.remove('pulse'), 90);
       }
 
-      // Compute subtle velocity nuance based on strike proximity to pad center
-      function computePointerVelocity(padEl, clientX, clientY) {
-        const rect = padEl.getBoundingClientRect();
+      // Compute subtle velocity nuance based on strike proximity to center
+      function computePointerVelocity(targetEl, clientX, clientY) {
+        const rect = targetEl.getBoundingClientRect();
         if (!rect.width || !rect.height) return 0.94;
         const nx = (clientX - (rect.left + rect.width * 0.5)) / (rect.width * 0.5);
         const ny = (clientY - (rect.top + rect.height * 0.5)) / (rect.height * 0.5);
@@ -1204,16 +1779,27 @@
         }
       }
 
-      // Multi-touch pointerdown handling directly on padGrid
-      padGrid.addEventListener('pointerdown', (e) => {
-        const padEl = e.target && e.target.closest('.drum-pad');
-        if (!padEl) return;
+      // Unified multi-touch pointerdown handler for both Circular Drum Kit and Pad views
+      function handleSurfacePointerDown(e) {
+        const targetEl = e.target && e.target.closest('.drum-pad, .kit-piece');
+        if (!targetEl) return;
         e.preventDefault();
-        const padId = padEl.dataset.pad;
+        const padId = targetEl.dataset.pad;
         activePointers.set(e.pointerId, padId);
-        const vel = computePointerVelocity(padEl, e.clientX, e.clientY);
+        const vel = computePointerVelocity(targetEl, e.clientX, e.clientY);
         hitPad(padId, vel, { clientX: e.clientX, clientY: e.clientY });
-      }, { passive: false });
+      }
+
+      padGrid.addEventListener('pointerdown', handleSurfacePointerDown, { passive: false });
+      drumkitBoard.addEventListener('pointerdown', handleSurfacePointerDown, { passive: false });
+
+      let resizeTimer = null;
+      function scheduleKitFit() {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => fitDrumKitBoard(), 60);
+      }
+      window.addEventListener('resize', scheduleKitFit);
+      window.addEventListener('orientationchange', scheduleKitFit);
 
       function clearPointer(e) {
         activePointers.delete(e.pointerId);
@@ -1504,8 +2090,9 @@
         updBanner.classList.remove('show');
       });
 
-      // Initialize clean default Studio state
+      // Initialize clean default Studio state (always starts on circular 'kit' tab)
       renderPads();
+      setView(DE.DEFAULT_VIEW_MODE);
       applyKeyHintsUI();
       updateBpmUI();
       updateMetroUI();
@@ -1518,7 +2105,10 @@
         transport,
         recorder,
         hitPad,
-        setKit
+        setKit,
+        setView,
+        getView: () => currentView,
+        fitDrumKitBoard
       };
     })();
   </script>
